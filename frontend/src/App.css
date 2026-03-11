@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+
+:root {
+  --primary: #4361ee;
+  --primary-hover: #3a0ca3;
+  --bg-color: #f8f9fa;
+  --card-bg: #ffffff;
+  --text-main: #2b2d42;
+  --text-muted: #8d99ae;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at 10% 20%, rgb(239, 246, 249) 0%, rgb(206, 239, 253) 90%);
+}
+
+.header-card {
+  background: var(--card-bg);
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  max-width: 800px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+}
+
+.title {
+  color: var(--primary);
+  font-size: 2.5rem;
+  margin-bottom: 15px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+}
+
+.structure-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 30px;
+  border-top: 1px solid #edf2f4;
+  padding-top: 30px;
+  text-align: left;
+}
+
+.structure-column h2 {
+  font-size: 1.25rem;
+  color: var(--text-main);
+  margin-bottom: 15px;
+}
+
+.structure-column ul {
+  list-style-type: none;
+}
+
+.structure-column li {
+  padding: 8px 15px;
+  background: #f1f5f9;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  color: #475569;
+  font-weight: 500;
+  transition: transform 0.2s, background 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.structure-column li::before {
+  content: "📁";
+  margin-right: 10px;
+  font-size: 1.1em;
+}
+
+.structure-column li:last-child {
+  margin-bottom: 0;
+}
+
+.structure-column ul:nth-of-type(1) li:last-child::before {
+  content: "📝";
+}
+
+.structure-column li:hover {
+  transform: translateX(5px);
+  background: #e2e8f0;
+}
+
+@media (max-width: 600px) {
+  .structure-grid {
+    grid-template-columns: 1fr;
+  }
+}
