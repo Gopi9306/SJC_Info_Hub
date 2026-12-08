@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Bell, Check, CheckCircle2, Clock } from 'lucide-react';
 import api from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 
 const NotificationsPage = () => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const toast = useToast();
 
   useEffect(() => {
     fetchNotifications();
@@ -35,8 +37,14 @@ const NotificationsPage = () => {
 
   const markAllAsRead = async () => {
     const unreadIds = notifications.filter(n => !n.isRead).map(n => n._id);
-    for (let id of unreadIds) {
-      await markAsRead(id);
+    if (unreadIds.length === 0) return;
+    try {
+      await Promise.all(unreadIds.map(id => api.put(`/notifications/${id}/read`)));
+      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+      toast.success('All notifications marked as read');
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to update some notifications');
     }
   };
 

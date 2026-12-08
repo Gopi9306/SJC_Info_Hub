@@ -3,18 +3,24 @@ import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ArrowLeft, Search, Plus, Filter, FileText, Download, Link as LinkIcon, Trash2, Calendar, File, Eye, X, Edit2 } from 'lucide-react';
 import api from '../../services/api';
+import ConfirmModal from '../../components/ui/ConfirmModal';
+import { useToast } from '../../context/ToastContext';
 
 const CategoryContent = () => {
   const { categoryId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedYear, setSelectedYear] = useState('All');
   const [selectedCourse, setSelectedCourse] = useState('All');
+  const [selectedStatus, setSelectedStatus] = useState('All');
   const [categoryDetails, setCategoryDetails] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   // Helper mapping
   const YEAR_OPTIONS = [
@@ -45,21 +51,26 @@ const CategoryContent = () => {
     fetchData();
   }, [categoryId]);
 
-  const handleDeletePost = async (id, title) => {
-     if (window.confirm(`Are you sure you want to permanently delete the post "${title}"?`)) {
-        try {
-           await api.delete(`/posts/${id}`);
-           setPosts(posts.filter(p => p._id !== id));
-        } catch (error) {
-           console.error("Failed to delete post:", error);
-           alert("Failed to delete post. Check permissions.");
-        }
+  const confirmDeletePost = async () => {
+     if (!deleteTarget) return;
+     setDeleting(true);
+     try {
+        await api.delete(`/posts/${deleteTarget._id}`);
+        setPosts(prev => prev.filter(p => p._id !== deleteTarget._id));
+        toast.success('Post deleted');
+        setDeleteTarget(null);
+     } catch (error) {
+        console.error("Failed to delete post:", error);
+        toast.error("Failed to delete post. Check permissions.");
+     } finally {
+        setDeleting(false);
      }
   };
 
   const handleSaveReminder = async (postId) => {
      try {
        await api.put(`/auth/reminders/${postId}`);
+       toast.success('Reminder synced to your calendar');
      } catch (err) {
        console.error("Failed to sync reminder with server:", err);
      }
@@ -88,7 +99,10 @@ const CategoryContent = () => {
         if (p.subject !== selectedCourse) matchesCourse = false;
     }
 
-    return matchesSearch && matchesYear && matchesCourse;
+    // Status match
+    const matchesStatus = selectedStatus === 'All' || p.status === selectedStatus;
+
+    return matchesSearch && matchesYear && matchesCourse && matchesStatus;
   });
 
   // Formatting helper
@@ -130,8 +144,12 @@ const CategoryContent = () => {
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Category Posts</h1>
-          <p className="text-slate-500 text-sm mt-1">Review the historical log of information published underneath this stream.</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            {categoryDetails?.name || 'Category Posts'}
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            {categoryDetails?.description || 'Review the historical log of information published underneath this stream.'}
+          </p>
         </div>
         
         {user?.role !== 'Student' && (
@@ -179,9 +197,16 @@ const CategoryContent = () => {
                </select>
              )}
              
-             <button className="px-4 py-2 border border-slate-200 text-slate-600 font-medium text-sm rounded-lg flex items-center gap-2 hover:bg-slate-50 bg-white shadow-sm transition-colors whitespace-nowrap">
-               <Filter className="w-4 h-4"/> Filter Status
-             </button>
+             <select
+               value={selectedStatus}
+               onChange={(e) => setSelectedStatus(e.target.value)}
+               className="px-4 py-2 border border-slate-200 text-slate-600 font-medium text-sm rounded-lg hover:bg-slate-50 bg-white shadow-sm transition-colors outline-none cursor-pointer"
+               aria-label="Filter post status"
+             >
+               <option value="All">All Statuses</option>
+               <option value="Active">Active</option>
+               <option value="Archived">Archived</option>
+             </select>
           </div>
         </div>
 
@@ -313,11 +338,11 @@ const CategoryContent = () => {
                     </td>
                     <td className="px-6 py-4 text-right">
                       {user?.role !== 'Student' ? (
-                         <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                           <Link to={`/common/categories/${categoryId}/edit/${post._id}`} className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-lg transition-colors border border-slate-100 group/btn tooltip-trigger">
+                         <div className="flex items-center justify-end gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                           <Link to={`/${categoryDetails?.type || 'common'}/categories/${categoryId}/edit/${post._id}`} className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-lg transition-colors border border-slate-100 group/btn tooltip-trigger">
                              <Edit2 className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
                            </Link>
-                           <button onClick={() => handleDeletePost(post._id, post.title)} className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors border border-red-100 group/btn tooltip-trigger">
+                           <button type="button" onClick={() => setDeleteTarget(post)} className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors border border-red-100 group/btn tooltip-trigger">
                              <Trash2 className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
                            </button>
                          </div>
@@ -333,6 +358,15 @@ const CategoryContent = () => {
         </div>
       </div>
 
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Post"
+        description={`Are you sure you want to permanently delete "${deleteTarget?.title}"?`}
+        confirmLabel="Delete Post"
+        loading={deleting}
+        onConfirm={confirmDeletePost}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

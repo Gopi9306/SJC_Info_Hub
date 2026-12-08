@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '../../context/AuthContext';
 import { Search, Plus, Filter, Edit2, Trash2, Shield, User, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import ConfirmModal from '../../components/ui/ConfirmModal';
+import { useToast } from '../../context/ToastContext';
 
 const UsersPage = () => {
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
 
   const fetchUsers = async () => {
     try {
@@ -26,15 +30,19 @@ const UsersPage = () => {
     fetchUsers();
   }, []);
 
-  const handleDeleteUser = async (userId, userName) => {
-    if (window.confirm(`Are you sure you want to completely delete "${userName}" from the system? This cannot be undone.`)) {
-      try {
-        await api.delete(`/users/${userId}`);
-        setUsers(users.filter(u => u._id !== userId));
-      } catch (error) {
-        console.error("Failed to delete user", error);
-        alert(error.response?.data?.message || 'Failed to delete user');
-      }
+  const confirmDeleteUser = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/users/${deleteTarget._id}`);
+      setUsers((prev) => prev.filter((u) => u._id !== deleteTarget._id));
+      toast.success(`Removed ${deleteTarget.name}`);
+      setDeleteTarget(null);
+    } catch (error) {
+      console.error('Failed to delete user', error);
+      toast.error(error.response?.data?.message || 'Failed to delete user');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -159,11 +167,11 @@ const UsersPage = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Link to={`/admin/users/edit/${user._id}`} className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors">
+                      <div className="flex items-center justify-end gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                        <Link to={`/admin/users/edit/${user._id}`} className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors" aria-label={`Edit ${user.name}`}>
                           <Edit2 className="w-4 h-4" />
                         </Link>
-                        <button onClick={() => handleDeleteUser(user._id, user.name)} className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors">
+                        <button type="button" onClick={() => setDeleteTarget(user)} className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors" aria-label={`Delete ${user.name}`}>
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
@@ -175,6 +183,16 @@ const UsersPage = () => {
           </table>
         </div>
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete User Account"
+        description={`Are you sure you want to permanently remove "${deleteTarget?.name}" from the system? This action cannot be undone.`}
+        confirmLabel="Delete User"
+        loading={deleting}
+        onConfirm={confirmDeleteUser}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

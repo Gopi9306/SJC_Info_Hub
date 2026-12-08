@@ -3,12 +3,17 @@ import { useAuth } from '../../context/AuthContext';
 import { GraduationCap, FileEdit, Calendar, MessageCircle, ArrowRight, Plus, Search, Edit2, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
+import ConfirmModal from '../../components/ui/ConfirmModal';
+import { useToast } from '../../context/ToastContext';
 
 const ClassroomCategories = () => {
   const { user } = useAuth();
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
 
   const getCategoryIcon = (name) => {
     switch (name.toLowerCase()) {
@@ -36,15 +41,19 @@ const ClassroomCategories = () => {
     fetchCategories();
   }, []);
 
-  const handleDeleteCategory = async (id, name) => {
-     if (window.confirm(`Are you absolutely sure you want to permanently delete the "${name}" classroom category and its streams?`)) {
-        try {
-           await api.delete(`/categories/${id}`);
-           setCategories(categories.filter(c => c._id !== id));
-        } catch (error) {
-           console.error("Failed to delete category:", error);
-           alert("Error: Only Admins/CLIM can delete, or category was not found.");
-        }
+  const confirmDeleteCategory = async () => {
+     if (!deleteTarget) return;
+     setDeleting(true);
+     try {
+        await api.delete(`/categories/${deleteTarget._id}`);
+        setCategories(prev => prev.filter(c => c._id !== deleteTarget._id));
+        toast.success(`Deleted "${deleteTarget.name}"`);
+        setDeleteTarget(null);
+     } catch (error) {
+        console.error("Failed to delete category:", error);
+        toast.error("Error: Only Admins/CLIM can delete, or category was not found.");
+     } finally {
+        setDeleting(false);
      }
   };
 
@@ -120,7 +129,7 @@ const ClassroomCategories = () => {
                         <Link to={`/classroom/categories/edit/${category._id}`} className="p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 rounded-lg transition-colors">
                            <Edit2 className="w-4 h-4" />
                         </Link>
-                        <button onClick={() => handleDeleteCategory(category._id, category.name)} className="p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors mr-1">
+                        <button type="button" onClick={() => setDeleteTarget(category)} className="p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors mr-1" aria-label={`Delete ${category.name}`}>
                            <Trash2 className="w-4 h-4" />
                         </button>
                      </>
@@ -135,6 +144,16 @@ const ClassroomCategories = () => {
           ))
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Classroom Category"
+        description={`Are you sure you want to permanently delete "${deleteTarget?.name}" and its streams?`}
+        confirmLabel="Delete Category"
+        loading={deleting}
+        onConfirm={confirmDeleteCategory}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 };

@@ -12,6 +12,8 @@ import CommonCategories from '../pages/common/CommonCategories';
 import CreateCategoryPage from '../pages/common/CreateCategoryPage';
 import CategoryContent from '../pages/common/CategoryContent';
 import CreatePostPage from '../pages/common/CreatePostPage';
+import MyPostsPage from '../pages/common/MyPostsPage';
+import ReportsPage from '../pages/common/ReportsPage';
 import DepartmentCategories from '../pages/department/DepartmentCategories';
 import CreateDepartmentCategoryPage from '../pages/department/CreateDepartmentCategoryPage';
 import ClassroomCategories from '../pages/classroom/ClassroomCategories';
@@ -35,6 +37,9 @@ const AppRoutes = () => {
         <Route path="/admin/users/edit/:id" element={<CreateUserPage />} />
         <Route path="/admin/sections" element={<SectionsPage />} />
 
+        {/* Global Staff Shared Routes */}
+        <Route path="/reports" element={<ReportsPage />} />
+
         {/* Common Info Routes */}
         <Route path="/common/categories" element={<CommonCategories />} />
         <Route path="/common/categories/new" element={<CreateCategoryPage />} />
@@ -42,6 +47,7 @@ const AppRoutes = () => {
         <Route path="/common/categories/:categoryId" element={<CategoryContent />} />
         <Route path="/common/categories/:categoryId/create" element={<CreatePostPage />} />
         <Route path="/common/categories/:categoryId/edit/:postId" element={<CreatePostPage />} />
+        <Route path="/common/posts" element={<MyPostsPage />} />
         
         {/* Department Info Routes */}
         <Route path="/department/categories" element={<DepartmentCategories />} />
@@ -49,6 +55,8 @@ const AppRoutes = () => {
         <Route path="/department/categories/edit/:categoryId" element={<CreateDepartmentCategoryPage />} />
         <Route path="/department/categories/:categoryId" element={<CategoryContent />} />
         <Route path="/department/categories/:categoryId/create" element={<CreatePostPage />} />
+        <Route path="/department/categories/:categoryId/edit/:postId" element={<CreatePostPage />} />
+        <Route path="/department/posts" element={<MyPostsPage />} />
         
         {/* Classroom Info Routes */}
         <Route path="/classroom/categories" element={<ClassroomCategories />} />
@@ -56,6 +64,10 @@ const AppRoutes = () => {
         <Route path="/classroom/categories/edit/:categoryId" element={<CreateClassroomCategoryPage />} />
         <Route path="/classroom/categories/:categoryId" element={<CategoryContent />} />
         <Route path="/classroom/categories/:categoryId/create" element={<CreatePostPage />} />
+        <Route path="/classroom/categories/:categoryId/edit/:postId" element={<CreatePostPage />} />
+        <Route path="/classroom/posts" element={<MyPostsPage />} />
+
+        {/* Student Routes */}
         <Route path="/student/notifications" element={<NotificationsPage />} />
         <Route path="/student/calendar" element={<CalendarPage />} />
         <Route path="/student/downloads" element={<DownloadsPage />} />
