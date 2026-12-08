@@ -11,22 +11,10 @@
   "categories": ["education", "productivity"],
   "icons": [
     {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
+      "src": "/sjc-logo.png",
+      "sizes": "225x225",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-maskable-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ],
   "shortcuts": [
@@ -35,21 +23,21 @@
       "short_name": "Dashboard",
       "description": "Open your portal dashboard",
       "url": "/dashboard",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/sjc-logo.png", "sizes": "225x225" }]
     },
     {
       "name": "Notifications",
       "short_name": "Alerts",
       "description": "View important updates and notices",
       "url": "/student/notifications",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/sjc-logo.png", "sizes": "225x225" }]
     },
     {
       "name": "Calendar",
       "short_name": "Schedule",
       "description": "View upcoming deadlines and events",
       "url": "/student/calendar",
-      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/sjc-logo.png", "sizes": "225x225" }]
     }
   ]
 }

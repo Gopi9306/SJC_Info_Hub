@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'sjc-hub-v2';
+const CACHE_VERSION = 'sjc-hub-v3';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 
@@ -9,8 +9,6 @@ const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/sjc-logo.png',
   '/login-students.jpg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
   '/apple-touch-icon.png',
 ];
 

@@ -47,7 +47,7 @@ export const PWABanners = () => {
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 p-1.5 flex items-center justify-center">
-                  <img src="/pwa-192x192.png" alt="SJC Hub" className="w-full h-full object-contain" />
+                  <img src="/sjc-logo.png" alt="SJC Hub" className="w-full h-full object-contain" />
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-base">Install SJC Hub</h3>
